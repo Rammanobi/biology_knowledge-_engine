@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Task Scheduler - Login/Register</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+    <style>
+        /* --- Advanced CSS & Variables --- */
+        :root {
+            /* Color Palette */
+            --primary-color: #007bff;
+            --primary-light: #5cadff;
+            --primary-dark: #0056b3;
+            --secondary-color: #6c757d;
+            --secondary-light: #adb5bd;
+            --secondary-dark: #495057;
+            --success-color: #28a745;
+            --success-dark: #1e7e34;
+            --warning-color: #ffc107;
+            --warning-dark: #d39e00;
+            --danger-color: #dc3545;
+            --danger-dark: #b02a37;
+            --info-color: #17a2b8;
+            --info-dark: #117a8b;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --text-color: #212529;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --body-bg: #eef2f7;
+
+            /* Typography */
+            --font-sans-serif: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            --font-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+            /* Spacing */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-xxl: 3rem;
+
+            /* Borders & Shadows */
+            --border-radius-sm: 0.25rem;
+            --border-radius-md: 0.5rem;
+            --border-radius-lg: 0.75rem;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 25px rgba(0, 0, 0, 0.15);
+            --shadow-inset: inset 0 1px 2px rgba(0,0,0,0.07);
+
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-medium: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body { font-family: var(--font-sans-serif); line-height: 1.6; background-color: var(--body-bg); color: var(--text-color); padding: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* --- Login/Register Screen Styling --- */
+        #auth-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: var(--spacing-lg); background: linear-gradient(135deg, var(--primary-light), var(--primary-dark)); }
+        #auth-box { background-color: var(--card-bg); padding: var(--spacing-xl) var(--spacing-xxl); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 420px; /* Slightly wider */ text-align: center; }
+        #auth-box h1 { color: var(--primary-dark); margin-bottom: var(--spacing-lg); font-size: 1.8rem; }
+        #login-form, #register-form { display: block; } /* Forms visible by default, JS will hide one */
+        #login-form.hidden, #register-form.hidden { display: none; } /* Hide inactive form */
+        .auth-form .form-group { margin-bottom: var(--spacing-lg); text-align: left; }
+        .auth-form label { display: block; margin-bottom: var(--spacing-sm); font-weight: 600; color: var(--text-muted); }
+        .auth-form input[type="text"], .auth-form input[type="password"], .auth-form input[type="email"] { width: 100%; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); font-size: 1rem; background-color: var(--light-color); box-shadow: var(--shadow-inset); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+        .auth-form input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.2), var(--shadow-inset); outline: none; background-color: #fff; }
+        .auth-form button { width: 100%; padding: 14px 20px; font-size: 1.1rem; background-color: var(--success-color); color: white; border-color: var(--success-dark); margin-top: var(--spacing-md); }
+        .auth-form button:hover:not(:disabled) { background-color: var(--success-dark); }
+        .auth-message { margin-top: var(--spacing-md); font-size: 0.9rem; min-height: 1.2em; /* Reserve space */ }
+        .auth-message.error { color: var(--danger-dark); }
+        .auth-message.success { color: var(--success-dark); }
+        .switch-auth-link { display: block; margin-top: var(--spacing-lg); font-size: 0.9rem; color: var(--primary-color); cursor: pointer; text-decoration: underline; }
+        .switch-auth-link:hover { color: var(--primary-dark); }
+
+        /* --- App Content Styling --- */
+        #app-content { padding: var(--spacing-lg); width: 100%; flex-grow: 1; }
+        .hidden { display: none !important; }
+
+        /* --- Layout & Container (App Specific) --- */
+        .container { max-width: 1300px; margin: var(--spacing-xl) auto; padding: var(--spacing-xl); background-color: var(--card-bg); box-shadow: var(--shadow-md); border-radius: var(--border-radius-lg); border: 1px solid var(--border-color); }
+
+        /* Header modifications for logout */
+        header { position: relative; border-bottom: 1px solid var(--border-color); padding-bottom: var(--spacing-lg); margin-bottom: var(--spacing-xl); text-align: center; }
+        #logout-button { position: absolute; top: calc(var(--spacing-xl) - 10px); right: var(--spacing-xl); background-color: var(--secondary-color); color: white; border-color: var(--secondary-dark); padding: 8px 16px; font-size: 0.9rem; }
+        #logout-button:hover:not(:disabled) { background-color: var(--secondary-dark); }
+        header h1 { color: var(--primary-dark); font-weight: 700; font-size: 2.5rem; margin-bottom: var(--spacing-sm); margin-right: 100px; margin-left: 100px; }
+        header p { color: var(--text-muted); font-size: 1.1rem; }
+
+        /* --- Section Styling --- */
+        section { margin-bottom: var(--spacing-xxl); padding: var(--spacing-xl); border: 1px solid transparent; border-radius: var(--border-radius-md); background-color: #fff; box-shadow: var(--shadow-sm); transition: box-shadow var(--transition-medium); }
+        section h2 { display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-lg); color: var(--dark-color); font-weight: 600; font-size: 1.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: var(--spacing-md); }
+        section h2 svg { flex-shrink: 0; color: var(--primary-color); }
+
+        /* --- Form Styling --- */
+        #add-task-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--spacing-lg); }
+        #add-task-form div { margin-bottom: 0; }
+        #add-task-form div:has(#task-description), #add-task-form div:has(button[type="submit"]) { grid-column: 1 / -1; }
+        #add-task-form label { display: block; margin-bottom: var(--spacing-sm); font-weight: 600; font-size: 0.9rem; color: var(--text-muted); }
+        #add-task-form input[type="text"], #add-task-form textarea, #add-task-form input[type="datetime-local"], #add-task-form select, #add-task-form input[type="number"] { width: 100%; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); font-size: 1rem; background-color: var(--light-color); box-shadow: var(--shadow-inset); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+        #add-task-form input:focus, #add-task-form textarea:focus, #add-task-form select:focus { border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.2), var(--shadow-inset); outline: none; background-color: #fff; }
+        #add-task-form textarea { resize: vertical; min-height: 120px; }
+        #add-task-form small { font-size: 0.8rem; color: var(--text-muted); margin-top: var(--spacing-xs); display: block; }
+
+        /* --- Button Styling --- */
+        button { padding: 12px 20px; border: 1px solid transparent; border-radius: var(--border-radius-md); cursor: pointer; font-size: 1rem; font-weight: 600; transition: all var(--transition-fast); line-height: 1.5; box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-sm); text-transform: capitalize; background-image: linear-gradient(to bottom, rgba(255,255,255,0.05), rgba(0,0,0,0.05)); border-color: rgba(0,0,0,0.1); }
+        button:hover:not(:disabled) { box-shadow: var(--shadow-md); transform: translateY(-2px); filter: brightness(1.05); }
+        button:active:not(:disabled) { box-shadow: var(--shadow-inset); transform: translateY(0px); filter: brightness(0.95); }
+        button:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.25); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; filter: grayscale(50%); }
+        #add-task-form button[type="submit"] { background-color: var(--success-color); color: white; border-color: var(--success-dark); padding: 14px 28px; font-size: 1.1rem; justify-self: start; }
+        #add-task-form button[type="submit"]:hover:not(:disabled) { background-color: var(--success-dark); }
+        #task-list .complete-btn { background-color: var(--primary-color); color: white; border-color: var(--primary-dark); padding: 8px 16px; font-size: 0.9rem; }
+        #task-list .complete-btn:hover:not(:disabled) { background-color: var(--primary-dark); }
+        #task-list .complete-btn.undone { background-color: var(--secondary-color); border-color: var(--secondary-dark); }
+        #task-list .complete-btn.undone:hover:not(:disabled) { background-color: var(--secondary-dark); }
+        #task-list .edit-btn { background-color: var(--warning-color); color: #333; border-color: var(--warning-dark); padding: 8px 16px; font-size: 0.9rem; }
+        #task-list .edit-btn:hover:not(:disabled) { background-color: var(--warning-dark); }
+        #task-list .delete-btn { background-color: var(--danger-color); color: white; border-color: var(--danger-dark); padding: 8px 16px; font-size: 0.9rem; }
+        #task-list .delete-btn:hover:not(:disabled) { background-color: var(--danger-dark); }
+
+        /* --- Task List Styling --- */
+        .task-filters { margin-bottom: var(--spacing-lg); display: flex; align-items: center; gap: var(--spacing-xl); flex-wrap: wrap; padding-bottom: var(--spacing-md); border-bottom: 1px solid var(--border-color); }
+        .task-filters > div { display: flex; align-items: center; gap: var(--spacing-sm); }
+        .task-filters label { font-weight: 600; font-size: 0.9rem; color: var(--text-muted); white-space: nowrap; }
+        .task-filters select { padding: 10px 14px; border-radius: var(--border-radius-md); border: 1px solid var(--border-color); background-color: #fff; box-shadow: var(--shadow-inset); font-weight: 500; min-width: 150px; }
+        #task-list ul { list-style-type: none; }
+        @keyframes taskFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        #task-list li { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: var(--spacing-lg); margin-bottom: var(--spacing-lg); border-radius: var(--border-radius-md); display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-lg); flex-wrap: wrap; box-shadow: var(--shadow-md); transition: transform var(--transition-fast), box-shadow var(--transition-fast); position: relative; overflow: hidden; animation: taskFadeIn 0.4s ease-out forwards; }
+        #task-list li:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        #task-list li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background-color: var(--priority-color, var(--secondary-light)); border-radius: var(--border-radius-md) 0 0 var(--border-radius-md); transition: background-color var(--transition-medium); }
+        #task-list li[data-priority="critical"]::before { --priority-color: var(--danger-color); } #task-list li[data-priority="high"]::before { --priority-color: var(--warning-color); } #task-list li[data-priority="medium"]::before { --priority-color: var(--primary-color); } #task-list li[data-priority="low"]::before { --priority-color: var(--info-color); }
+        #task-list .task-details { flex-grow: 1; margin-right: var(--spacing-md); min-width: 250px; padding-left: var(--spacing-sm); }
+        #task-list .task-details strong { display: block; font-size: 1.25rem; font-weight: 600; margin-bottom: var(--spacing-sm); color: var(--dark-color); }
+        #task-list .task-meta { font-size: 0.9rem; color: var(--text-muted); margin-bottom: var(--spacing-sm); line-height: 1.5; display: flex; align-items: center; gap: var(--spacing-xs); }
+        #task-list .task-meta span { font-weight: 600; color: var(--secondary-dark); margin-right: var(--spacing-xs); } #task-list .task-meta svg { width: 1em; height: 1em; color: var(--secondary-color); margin-right: var(--spacing-xs); }
+        #task-list .task-description { font-size: 0.95rem; color: var(--secondary-dark); margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px dashed var(--border-color); }
+        #task-list .task-actions { display: flex; gap: var(--spacing-sm); flex-shrink: 0; flex-wrap: wrap; align-items: center; }
+        #task-list li.completed { background-color: #f1f3f5; opacity: 0.8; box-shadow: var(--shadow-sm); }
+        #task-list li.completed:hover { transform: none; box-shadow: var(--shadow-sm); } #task-list li.completed::before { opacity: 0.5; } #task-list li.completed .task-details strong { text-decoration: line-through; color: var(--text-muted); }
+
+        /* --- AI Insights Styling --- */
+        #ai-insights .recommendation { background-color: #e9f5ff; border-left: 5px solid var(--info-color); padding: var(--spacing-md) var(--spacing-lg); margin-bottom: var(--spacing-md); border-radius: var(--border-radius-md); font-size: 0.95rem; box-shadow: var(--shadow-sm); line-height: 1.5; }
+        #ai-insights .recommendation strong { color: var(--info-dark); font-weight: 600; } #ai-insights .recommendation svg { width: 1.1em; height: 1.1em; vertical-align: -2px; margin-right: var(--spacing-sm); color: var(--info-color); }
+
+        /* --- Visualization Section --- */
+        #visualization-section { position: relative; }
+        #burndown-chart-container { position: relative; min-height: 350px; background: linear-gradient(135deg, var(--light-color), #e9ecef); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: var(--spacing-md); }
+        #burndownChartCanvas { max-width: 100%; height: auto; display: block; }
+        #burndown-placeholder { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center; text-align: center; color: var(--text-muted); font-style: italic; font-size: 1.1rem; padding: var(--spacing-lg); background-color: rgba(248, 249, 250, 0.8); border-radius: var(--border-radius-md); z-index: 5; pointer-events: none; }
+        #burndown-placeholder.hidden { display: none; }
+
+        /* --- Notification Panel Styling --- */
+        #notifications-section { background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: var(--shadow-lg); padding: var(--spacing-lg); border-radius: var(--border-radius-lg); margin-bottom: var(--spacing-xxl); }
+        #notifications-section h2 { margin-bottom: var(--spacing-md); padding-bottom: var(--spacing-md); border-bottom-color: rgba(0,0,0,0.1); }
+        .notifications-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md); }
+        #clear-notifications-btn { background-color: var(--secondary-light); color: var(--dark-color); border-color: var(--secondary-color); padding: 6px 12px; font-size: 0.85rem; font-weight: 500; }
+        #clear-notifications-btn:hover:not(:disabled) { background-color: var(--secondary-color); color: white; }
+        #notifications-list { list-style-type: none; max-height: 300px; overflow-y: auto; padding-right: var(--spacing-sm); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: var(--spacing-sm); background-color: rgba(255,255,255,0.5); }
+        #notifications-list:empty::after { content: "No new notifications."; display: block; text-align: center; padding: var(--spacing-lg); color: var(--text-muted); font-style: italic; }
+        @keyframes notificationFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .notification-item { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-md); padding: var(--spacing-md); margin-bottom: var(--spacing-sm); border-radius: var(--border-radius-sm); border: 1px solid transparent; border-left-width: 5px; font-size: 0.9rem; line-height: 1.5; background-color: var(--light-color); box-shadow: var(--shadow-sm); animation: notificationFadeIn 0.3s ease-out forwards; }
+        .notification-item span { flex-grow: 1; }
+        .notification-item.info { border-left-color: var(--info-color); background-color: #e2f4f7; } .notification-item.success { border-left-color: var(--success-color); background-color: #eaf6ec; } .notification-item.warning { border-left-color: var(--warning-color); background-color: #fff8e6; } .notification-item.error { border-left-color: var(--danger-color); background-color: #fbebee; }
+        .notification-item .close-btn { background: none; border: none; color: var(--secondary-color); font-size: 1.2rem; font-weight: bold; cursor: pointer; padding: 0 var(--spacing-xs); line-height: 1; opacity: 0.6; transition: all var(--transition-fast); box-shadow: none; margin-left: var(--spacing-sm); flex-shrink: 0; }
+        .notification-item .close-btn:hover { opacity: 1; color: var(--dark-color); transform: scale(1.1); box-shadow: none; } .notification-item .close-btn:active { transform: scale(1); box-shadow: none; }
+
+        /* --- Pop-up Notification (Toast) Styling --- */
+        #popup-notification-container { position: fixed; bottom: var(--spacing-lg); right: var(--spacing-lg); z-index: 1050; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-md); max-width: 350px; width: 90%; }
+        .popup-notification { background-color: var(--dark-color); color: var(--light-color); padding: var(--spacing-md) var(--spacing-lg); border-radius: var(--border-radius-md); box-shadow: var(--shadow-lg); display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-md); width: 100%; opacity: 0; transform: translateX(100%); transition: opacity var(--transition-medium), transform var(--transition-medium); border-left: 5px solid transparent; pointer-events: auto; }
+        .popup-notification.show { opacity: 1; transform: translateX(0); } .popup-notification.hide { opacity: 0; transform: translateX(100%); }
+        .popup-notification.info { border-left-color: var(--info-color); background-color: var(--info-dark); } .popup-notification.success { border-left-color: var(--success-color); background-color: var(--success-dark); } .popup-notification.warning { border-left-color: var(--warning-color); background-color: var(--warning-dark); color: #333; } .popup-notification.error { border-left-color: var(--danger-color); background-color: var(--danger-dark); }
+        .popup-notification span { flex-grow: 1; font-size: 0.95rem; line-height: 1.4; }
+        .popup-notification .close-btn { background: none; border: none; color: inherit; font-size: 1.3rem; font-weight: bold; cursor: pointer; padding: 0 var(--spacing-xs); line-height: 1; opacity: 0.7; transition: opacity var(--transition-fast); box-shadow: none; flex-shrink: 0; }
+        .popup-notification .close-btn:hover { opacity: 1; }
+
+        /* --- Footer Styling --- */
+        footer { text-align: center; margin-top: var(--spacing-xxl); padding-top: var(--spacing-lg); border-top: 1px solid var(--border-color); font-size: 0.9rem; color: var(--text-muted); }
+
+        /* --- Responsive adjustments --- */
+        @media (max-width: 992px) { #app-content .container { padding: var(--spacing-lg); } section { padding: var(--spacing-lg); } #add-task-form { gap: var(--spacing-md); } }
+        @media (max-width: 768px) { html { font-size: 15px; } #app-content { padding: var(--spacing-md); } #app-content .container { padding: var(--spacing-md); margin: var(--spacing-lg) auto; } header h1 { font-size: 2rem; margin-right: 80px; margin-left: 80px; } #logout-button { right: var(--spacing-md); top: calc(var(--spacing-md) - 5px); padding: 6px 12px; } section { padding: var(--spacing-md); margin-bottom: var(--spacing-xl); } section h2 { font-size: 1.5rem; margin-bottom: var(--spacing-lg); } #add-task-form { grid-template-columns: 1fr; gap: var(--spacing-md); } #add-task-form div:has(#task-description), #add-task-form div:has(button[type="submit"]) { grid-column: auto; } #task-list li { flex-direction: column; align-items: stretch; gap: var(--spacing-md); padding: var(--spacing-md); } #task-list li:hover { transform: none; } #task-list .task-details { margin-right: 0; margin-bottom: var(--spacing-md); } #task-list .task-actions { justify-content: flex-end; width: 100%; gap: var(--spacing-sm); } #task-list .task-actions button { padding: 10px 18px; font-size: 0.95rem; } .task-filters { gap: var(--spacing-lg); } #notifications-list { max-height: 250px; } #popup-notification-container { right: var(--spacing-md); bottom: var(--spacing-md); max-width: calc(100% - 2 * var(--spacing-md)); } }
+        @media (max-width: 480px) { html { font-size: 14px; } header h1 { font-size: 1.8rem; margin-right: 60px; margin-left: 60px; } #logout-button { font-size: 0.8rem; padding: 5px 10px; } section h2 { font-size: 1.3rem; } #task-list .task-details strong { font-size: 1.15rem; } button { padding: 10px 16px; font-size: 0.95rem; } #add-task-form button[type="submit"] { font-size: 1rem; padding: 12px 22px; } .popup-notification { padding: var(--spacing-sm) var(--spacing-md); } .task-filters { flex-direction: column; align-items: stretch; gap: var(--spacing-md); } .task-filters > div { justify-content: space-between; } .task-filters select { min-width: 0; flex-grow: 1; } #auth-box { padding: var(--spacing-lg) var(--spacing-xl); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div id="auth-box">
+            <form id="login-form" class="auth-form">
+                <h1>Login</h1>
+                <div class="form-group">
+                    <label for="login-username">Username:</label>
+                    <input type="text" id="login-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password:</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <div id="login-message" class="auth-message error"></div>
+                <button type="submit">Login</button>
+                <a id="show-register-link" class="switch-auth-link">Don't have an account? Register</a>
+            </form>
+
+            <form id="register-form" class="auth-form hidden">
+                <h1>Register</h1>
+                <div class="form-group">
+                    <label for="register-username">Username:</label>
+                    <input type="text" id="register-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password:</label>
+                    <input type="password" id="register-password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm-password">Confirm Password:</label>
+                    <input type="password" id="register-confirm-password" name="confirmPassword" required>
+                </div>
+                <div id="register-message" class="auth-message"></div>
+                <button type="submit">Register</button>
+                <a id="show-login-link" class="switch-auth-link">Already have an account? Login</a>
+            </form>
+            <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+                <strong>Warning:</strong> This is a demo. Do not use real passwords. Data is stored locally and insecurely.
+            </p>
+        </div>
+    </div>
+
+    <div id="app-content" class="hidden">
+        <div class="container">
+            <header>
+                 <button id="logout-button">Logout</button>
+                <h1>AI Smart Task Scheduler</h1>
+                <p>Advanced UI & Pop-up Notification Panel - Powered by Gemini (via secure backend)</p>
+            </header>
+
+            <main>
+                <section id="add-task-section">
+                     <h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"> <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/> <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/> </svg>Add New Task</h2>
+                     <form id="add-task-form">
+                         <div> <label for="task-name">Task Name:</label> <input type="text" id="task-name" name="taskName" placeholder="e.g., Prepare project report" required> </div>
+                         <div> <label for="task-deadline">Deadline:</label> <input type="datetime-local" id="task-deadline" name="taskDeadline" required> </div>
+                         <div> <label for="task-priority">Priority:</label> <select id="task-priority" name="taskPriority"> <option value="low">Low</option> <option value="medium" selected>Medium</option> <option value="high">High</option> <option value="critical">Critical</option> </select> </div>
+                         <div> <label for="task-dependencies">Dependencies (Optional Task IDs):</label> <input type="text" id="task-dependencies" name="taskDependencies" placeholder="e.g., 168..., 170..."> <small>Enter comma-separated Task IDs.</small> </div>
+                         <div> <label for="task-description">Description (Optional):</label> <textarea id="task-description" name="taskDescription" placeholder="Add more details about the task"></textarea> </div>
+                         <div> <button type="submit"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/> </svg> Add Task </button> </div>
+                     </form>
+                </section>
+
+                 <section id="notifications-section">
+                     <div class="notifications-header"> <h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"> <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901"/> </svg>Notification History</h2> <button id="clear-notifications-btn" title="Clear all notifications">Clear All</button> </div>
+                    <ul id="notifications-list"> </ul>
+                </section>
+
+                <section id="task-list">
+                     <h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M5 11.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m-3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/> </svg>Current Tasks</h2>
+                     <div class="task-filters">
+                         <div> <label for="filter-tasks">Filter by:</label> <select id="filter-tasks" name="filterTasks"> <option value="all" selected>All Tasks</option> <option value="pending">Pending</option> <option value="completed">Completed</option> </select> </div>
+                         <div> <label for="sort-tasks">Sort by:</label> <select id="sort-tasks" name="sortTasks"> <option value="deadline">Deadline</option> <option value="priority">AI Priority</option> <option value="name">Name</option> <option value="added">Date Added</option> </select> </div>
+                     </div>
+                     <ul id="tasks-container"> <li>No tasks yet. Add one above!</li> </ul>
+                </section>
+
+                <section id="ai-insights">
+                     <h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"> <path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5M3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.6 26.6 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a.93.93 0 0 1-.765.935c-.845.147-2.34.346-4.235.346s-3.39-.2-4.235-.346A.93.93 0 0 1 3 9.219zm4.542-.827a.25.25 0 0 0-.217.068l-.92.9a25 25 0 0 1-1.871-.183.25.25 0 0 0-.068.495c.55.076 1.232.149 2.02.193a.25.25 0 0 0 .189-.071l.754-.736.847 1.71a.25.25 0 0 0 .404.062l.932-.97a25 25 0 0 0 1.922-.188.25.25 0 0 0-.068-.495c-.538.074-1.207.145-1.98.189a.25.25 0 0 0-.166.076l-.754.785-.842-1.7a.25.25 0 0 0-.182-.135Z"/> <path d="M8.5 1.866a1 1 0 1 0-1 0V3h-2A4.5 4.5 0 0 0 1 7.5V8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1v1.5A4.5 4.5 0 0 0 5.5 16h5a4.5 4.5 0 0 0 4.5-4.5V12a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1v-.5A4.5 4.5 0 0 0 10.5 3h-2zM14 9v2h1v-1h-1v-1zm-12 0v2h1v-1h-1v-1zM5.5 4a3.5 3.5 0 0 1 3.5 3.5v3h-3.5zm5 0v3h-3.5V7.5A3.5 3.5 0 0 1 10.5 4M5 12h6v1.5a3.5 3.5 0 0 1-3.5 3.5A3.5 3.5 0 0 1 5 13.5z"/> </svg>AI Insights & Recommendations</h2>
+                     <div id="ai-recommendations-container"> <p>AI analysis will appear here...</p> </div>
+                </section>
+
+                 <section id="visualization-section">
+                     <h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"> <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/> </svg>Burndown Chart</h2>
+                     <div id="burndown-chart-container">
+                         <canvas id="burndownChartCanvas"></canvas>
+                         <div id="burndown-placeholder" class="hidden">Add tasks with deadlines to generate the burndown chart.</div>
+                     </div>
+                 </section>
+
+            </main>
+
+            <footer>
+                <p>&copy; <span id="current-year"></span> Your AI Smart Task Scheduler. All rights reserved.</p>
+            </footer>
+        </div>
+    </div>
+
+    <div id="popup-notification-container"></div>
+
+    <script>
+        // --- DOM Elements ---
+        const authScreen = document.getElementById('auth-screen');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const loginUsernameInput = document.getElementById('login-username');
+        const loginPasswordInput = document.getElementById('login-password');
+        const registerUsernameInput = document.getElementById('register-username');
+        const registerPasswordInput = document.getElementById('register-password');
+        const registerConfirmPasswordInput = document.getElementById('register-confirm-password');
+        const loginMessage = document.getElementById('login-message');
+        const registerMessage = document.getElementById('register-message');
+        const showRegisterLink = document.getElementById('show-register-link');
+        const showLoginLink = document.getElementById('show-login-link');
+
+        const appContent = document.getElementById('app-content');
+        const logoutButton = document.getElementById('logout-button');
+
+        // (Rest of the app DOM elements as before)
+        const taskForm = document.getElementById('add-task-form');
+        const taskNameInput = document.getElementById('task-name');
+        const taskDeadlineInput = document.getElementById('task-deadline');
+        const taskPriorityInput = document.getElementById('task-priority');
+        const taskDependenciesInput = document.getElementById('task-dependencies');
+        const taskDescriptionInput = document.getElementById('task-description');
+        const taskListContainer = document.getElementById('tasks-container');
+        const sortDropdown = document.getElementById('sort-tasks');
+        const filterDropdown = document.getElementById('filter-tasks');
+        const aiRecommendationsContainer = document.getElementById('ai-recommendations-container');
+        const burndownChartCanvas = document.getElementById('burndownChartCanvas');
+        const burndownPlaceholder = document.getElementById('burndown-placeholder');
+        const notificationsList = document.getElementById('notifications-list');
+        const clearNotificationsBtn = document.getElementById('clear-notifications-btn');
+        const popupNotificationContainer = document.getElementById('popup-notification-container');
+
+        // --- State ---
+        let tasks = [];
+        let reminderIntervalId = null;
+        let burndownChartInstance = null;
+        let currentUser = null;
+
+        // --- Constants ---
+        const REMINDER_THRESHOLD_1_HOUR = 60 * 60 * 1000;
+        const REMINDER_THRESHOLD_15_MIN = 15 * 60 * 1000;
+        const CHECK_INTERVAL = 60 * 1000;
+        const LOCAL_STORAGE_TASK_PREFIX = 'aiSchedulerTasks_v6'; // Incremented version
+        const LOCAL_STORAGE_USERS_KEY = 'aiSchedulerUsers_v6'; // Key for storing simulated users
+        const POPUP_TIMEOUT = 5000;
+        const SESSION_STORAGE_USER_KEY = 'aiSchedulerUser';
+
+        // --- Functions ---
+
+        /** Shows a notification */
+        function showNotification(message, type = 'info') { /* ... (no changes needed) ... */
+            const historyItemId = `hist-${Date.now()}`; const historyItem = document.createElement('li'); historyItem.classList.add('notification-item', type); historyItem.id = historyItemId; historyItem.setAttribute('role', 'listitem'); historyItem.innerHTML = `<span>${message}</span><button class="close-btn" aria-label="Close notification" title="Dismiss notification">&times;</button>`; notificationsList.prepend(historyItem); historyItem.querySelector('.close-btn').addEventListener('click', () => { historyItem.style.transition = 'opacity 0.3s ease, transform 0.3s ease'; historyItem.style.opacity = '0'; historyItem.style.transform = 'scale(0.95)'; setTimeout(() => historyItem.remove(), 300); });
+            const popupId = `popup-${Date.now()}`; const popup = document.createElement('div'); popup.classList.add('popup-notification', type); popup.id = popupId; popup.setAttribute('role', 'alert'); popup.innerHTML = `<span>${message}</span><button class="close-btn" aria-label="Close notification" title="Dismiss notification">&times;</button>`; popupNotificationContainer.appendChild(popup); requestAnimationFrame(() => { popup.classList.add('show'); }); const timerId = setTimeout(() => { dismissPopup(popup); }, POPUP_TIMEOUT); popup.querySelector('.close-btn').addEventListener('click', () => { clearTimeout(timerId); dismissPopup(popup); });
+         }
+        /** Dismisses a pop-up notification */
+        function dismissPopup(popupElement) { /* ... (no changes needed) ... */
+            if (!popupElement || !popupElement.parentNode) return; popupElement.classList.remove('show'); popupElement.classList.add('hide'); popupElement.addEventListener('transitionend', () => { if (popupElement.parentNode) { popupElement.remove(); } }, { once: true });
+         }
+        /** Clears all notifications from the history panel */
+        function clearAllNotifications() { /* ... (no changes needed) ... */
+            Array.from(notificationsList.children).forEach((item, index) => { item.style.transition = `opacity 0.3s ease ${index * 0.05}s, transform 0.3s ease ${index * 0.05}s`; item.style.opacity = '0'; item.style.transform = 'scale(0.95)'; }); setTimeout(() => { notificationsList.innerHTML = ''; }, 300 + notificationsList.children.length * 50);
+         }
+        /** Checks tasks for upcoming deadlines */
+        function checkReminders() { /* ... (no changes needed) ... */
+            const now = new Date(); let reminderShownThisCheck = false; tasks.forEach(task => { if (task.completed || !task.deadline) return; try { const deadline = new Date(task.deadline); if (isNaN(deadline.getTime())) return; const timeDiff = deadline.getTime() - now.getTime(); const currentReminderLevel = task.reminderLevelShown || 0; if (timeDiff > REMINDER_THRESHOLD_15_MIN && timeDiff <= REMINDER_THRESHOLD_1_HOUR && currentReminderLevel < 2) { showNotification(`Reminder: Task "${task.name}" is due in about an hour!`, 'warning'); task.reminderLevelShown = 2; reminderShownThisCheck = true; } else if (timeDiff > 0 && timeDiff <= REMINDER_THRESHOLD_15_MIN && currentReminderLevel < 1) { showNotification(`ALERT: Task "${task.name}" is due in 15 minutes!`, 'error'); task.reminderLevelShown = 1; reminderShownThisCheck = true; } else if (timeDiff <= 0 && currentReminderLevel < 3) { showNotification(`Task "${task.name}" is overdue!`, 'error'); task.reminderLevelShown = 3; reminderShownThisCheck = true; } } catch (error) { console.error(`Error processing deadline for task ${task.id}:`, error); } }); if (reminderShownThisCheck) { saveTasks(); }
+         }
+        /** Handles adding a new task */
+        function handleAddTask(event) { /* ... (no changes needed) ... */
+            event.preventDefault(); const taskName = taskNameInput.value.trim(); const taskDeadline = taskDeadlineInput.value; const taskPriority = taskPriorityInput.value; const taskDependencies = taskDependenciesInput.value.trim(); const taskDescription = taskDescriptionInput.value.trim(); if (!taskName) { showNotification('Task Name is required.', 'error'); taskNameInput.focus(); return; } if (!taskDeadline) { showNotification('Deadline is required.', 'error'); taskDeadlineInput.focus(); return; } const newTask = { id: Date.now(), name: taskName, description: taskDescription, deadline: taskDeadline, priority: taskPriority, dependencies: taskDependencies.split(',').map(id => id.trim()).filter(id => id && !isNaN(parseInt(id))), completed: false, completionDate: null, reminderLevelShown: 0, aiPriority: null }; tasks.push(newTask); saveTasks(); taskForm.reset(); renderTaskList(); renderBurndownChart(); triggerAIAnalysis(); showNotification(`Task "${newTask.name}" added successfully.`, 'success'); taskNameInput.focus();
+         }
+        /** Handles clicks on task action buttons */
+        function handleTaskAction(event) { /* ... (no changes needed) ... */
+            const target = event.target.closest('button'); if (!target) return; const taskItem = target.closest('li[data-task-id]'); if (!taskItem) return; const taskId = parseInt(taskItem.dataset.taskId, 10); if (target.classList.contains('complete-btn')) toggleTaskComplete(taskId); else if (target.classList.contains('edit-btn')) editTask(taskId); else if (target.classList.contains('delete-btn')) deleteTask(taskId);
+         }
+        /** Toggles task completion status */
+        function toggleTaskComplete(taskId) { /* ... (no changes needed) ... */
+            let taskName = ''; let isCompleted = false; const now = new Date().toISOString(); tasks = tasks.map(task => { if (task.id === taskId) { taskName = task.name; isCompleted = !task.completed; return { ...task, completed: isCompleted, completionDate: isCompleted ? now : null, reminderLevelShown: isCompleted ? task.reminderLevelShown : 0 }; } return task; }); saveTasks(); renderTaskList(); renderBurndownChart(); triggerAIAnalysis(); const status = isCompleted ? 'completed' : 'marked as incomplete'; showNotification(`Task "${taskName}" ${status}.`, 'info');
+         }
+        /** Populates form for editing task */
+        function editTask(taskId) { /* ... (no changes needed, still requires update logic implementation) ... */
+            const taskToEdit = tasks.find(task => task.id === taskId); if (!taskToEdit) { showNotification("Could not find task to edit.", "error"); return; } if (taskToEdit.completed) { showNotification("Cannot edit completed task.", "warning"); return; } taskNameInput.value = taskToEdit.name; taskDescriptionInput.value = taskToEdit.description || ''; taskPriorityInput.value = taskToEdit.priority; taskDependenciesInput.value = taskToEdit.dependencies.join(', '); try { if (taskToEdit.deadline) { const dt = new Date(taskToEdit.deadline); if (!isNaN(dt.getTime())) { const year = dt.getFullYear(); const month = (dt.getMonth() + 1).toString().padStart(2, '0'); const day = dt.getDate().toString().padStart(2, '0'); const hours = dt.getHours().toString().padStart(2, '0'); const minutes = dt.getMinutes().toString().padStart(2, '0'); taskDeadlineInput.value = `${year}-${month}-${day}T${hours}:${minutes}`; } else { taskDeadlineInput.value = ''; } } else { taskDeadlineInput.value = ''; } } catch (e) { console.error("Error formatting date for edit:", e); taskDeadlineInput.value = ''; } showNotification(`Editing task "${taskToEdit.name}". Update details above and re-submit (Note: Proper update logic needed).`, 'info'); document.getElementById('add-task-section').scrollIntoView({ behavior: 'smooth' }); taskNameInput.focus(); console.warn("Populated form for edit. Implement update logic for full functionality.");
+         }
+        /** Deletes a task */
+        function deleteTask(taskId) { /* ... (no changes needed) ... */
+            const taskIndex = tasks.findIndex(task => task.id === taskId); if (taskIndex === -1) return; const taskName = tasks[taskIndex].name; if (confirm(`Are you sure you want to delete task "${taskName}"?`)) { const taskElement = taskListContainer.querySelector(`li[data-task-id="${taskId}"]`); if (taskElement) { taskElement.style.transition = 'opacity 0.3s ease, transform 0.3s ease, height 0.3s ease, margin 0.3s ease, padding 0.3s ease'; taskElement.style.opacity = '0'; taskElement.style.transform = 'translateX(-20px)'; taskElement.style.height = '0'; taskElement.style.paddingTop = '0'; taskElement.style.paddingBottom = '0'; taskElement.style.marginTop = '0'; taskElement.style.marginBottom = '0'; taskElement.style.border = 'none'; setTimeout(() => { tasks.splice(taskIndex, 1); saveTasks(); taskElement.remove(); renderBurndownChart(); triggerAIAnalysis(); showNotification(`Task "${taskName}" deleted.`, 'info'); if (!taskListContainer.querySelector('li')) { renderTaskList(); } }, 300); } else { tasks.splice(taskIndex, 1); saveTasks(); renderTaskList(); renderBurndownChart(); triggerAIAnalysis(); showNotification(`Task "${taskName}" deleted.`, 'info'); } }
+         }
+        /** Renders the task list */
+        function renderTaskList() { /* ... (no changes needed) ... */
+            const filterBy = filterDropdown.value; let filteredTasks = tasks; if (filterBy === 'pending') { filteredTasks = tasks.filter(task => !task.completed); } else if (filterBy === 'completed') { filteredTasks = tasks.filter(task => task.completed); } const sortBy = sortDropdown.value; let sortedTasks = [...filteredTasks]; sortedTasks.sort((a, b) => { if (filterBy !== 'completed' && a.completed !== b.completed) { return a.completed ? 1 : -1; } try { switch(sortBy) { case 'deadline': const tA = a.deadline ? new Date(a.deadline).getTime() : Infinity; const tB = b.deadline ? new Date(b.deadline).getTime() : Infinity; if(isNaN(tA)&&isNaN(tB)) return 0; if(isNaN(tA)) return 1; if(isNaN(tB)) return -1; return tA - tB; case 'priority': const map = { critical: 4, high: 3, medium: 2, low: 1 }; const pA = map[a.aiPriority] ?? map[a.priority] ?? 0; const pB = map[b.aiPriority] ?? map[b.priority] ?? 0; return pB - pA; case 'name': return (a.name || '').localeCompare(b.name || ''); case 'added': return (a.id || 0) - (b.id || 0); default: return 0; } } catch (e) { console.error("Sort error:", e); return 0; } }); taskListContainer.innerHTML = ''; if (sortedTasks.length === 0) { let msg = "No tasks match the current filter."; if (filterBy === 'all' && tasks.length === 0) { msg = "No tasks yet. Add one above!"; } taskListContainer.innerHTML = `<li style="text-align: center; color: var(--text-muted); padding: var(--spacing-lg); box-shadow: none; border: none; background: none;">${msg}</li>`; return; } sortedTasks.forEach((task) => { const li = document.createElement('li'); li.setAttribute('data-task-id', task.id); li.setAttribute('data-priority', task.aiPriority || task.priority); li.classList.toggle('completed', task.completed); let dlStr = 'No deadline'; try { if(task.deadline) { const d=new Date(task.deadline); dlStr = !isNaN(d.getTime()) ? d.toLocaleString([], {dateStyle:'medium', timeStyle:'short'}) : `<span style="color:var(--danger-color)">Invalid</span>`; } } catch(e){ dlStr=`<span style="color:var(--danger-color)">Error</span>`; } const aiPrio = (task.aiPriority && task.aiPriority !== task.priority) ? ` <strong style="color:var(--primary-dark); font-weight:normal;">(AI: ${task.aiPriority})</strong>` : ''; const dep = task.dependencies.length > 0 ? `<div class="task-meta"><svg ... >...</svg><span>Depends on:</span> ${task.dependencies.join(', ')}</div>` : ''; const desc = task.description ? `<p class="task-description">${task.description.replace(/\n/g, '<br>')}</p>` : ''; li.innerHTML = `<div class="task-details"><strong>${task.name || 'Unnamed'}</strong><div class="task-meta"><svg ... >...</svg><span>Deadline:</span> ${dlStr}</div><div class="task-meta"><svg ... >...</svg><span>Priority:</span> ${task.priority}${aiPrio}</div>${dep}${desc}</div><div class="task-actions"><button class="complete-btn ${task.completed?'undone':''}" title="${task.completed?'Mark Incomplete':'Mark Complete'}">${task.completed?'Undo':'Complete'}</button><button class="edit-btn" title="Edit" ${task.completed?'disabled':''}>Edit</button><button class="delete-btn" title="Delete">Delete</button></div>`; taskListContainer.appendChild(li); });
+         }
+        /** Triggers AI analysis */
+        function triggerAIAnalysis() { /* ... (no changes needed) ... */
+            console.log('Triggering AI Analysis...'); setTimeout(() => { const active = tasks.filter(t => !t.completed); let recs = []; let changed = false; active.forEach((task) => { if (/(urgent|critical|asap)/i.test(task.name) && task.priority !== 'critical' && task.aiPriority !== 'critical') { recs.push({ type: 'priorityAdjustment', taskId: task.id, reason: 'Keyword', suggested: 'Critical' }); const idx = tasks.findIndex(t => t.id === task.id); if (idx !== -1) { tasks[idx].aiPriority = 'critical'; changed = true; } } else if (task.deadline) { try { const d = new Date(task.deadline); const n = new Date(); if (!isNaN(d.getTime()) && d.getTime() - n.getTime() < 86400000 && task.priority !== 'high' && task.priority !== 'critical' && task.aiPriority !== 'high' && task.aiPriority !== 'critical') { recs.push({ type: 'priorityAdjustment', taskId: task.id, reason: 'Deadline < 24h', suggested: 'High' }); const idx = tasks.findIndex(t => t.id === task.id); if (idx !== -1) { tasks[idx].aiPriority = 'high'; changed = true; } } } catch {} } }); if (recs.length < 2 && active.length > 0) { recs.push({ type: 'generalTip', message: 'Group similar tasks.' }); } else if (active.length === 0 && tasks.length > 0) { recs.push({ type: 'generalTip', message: 'All done! Plan next steps.' }); } else if (tasks.length === 0) { recs.push({ type: 'generalTip', message: 'Add your first task!' }); } updateAIInsightsUI(recs); if (changed) { saveTasks(); renderTaskList(); } }, 800);
+         }
+        /** Updates AI insights UI */
+        function updateAIInsightsUI(recommendations) { /* ... (no changes needed) ... */
+            aiRecommendationsContainer.innerHTML = ''; if (!recommendations || recommendations.length === 0) { aiRecommendationsContainer.innerHTML = '<p style="color: var(--text-muted); font-style: italic;">No AI recommendations.</p>'; return; } recommendations.forEach(rec => { const div = document.createElement('div'); div.classList.add('recommendation'); let icon = '💡'; if (rec.type === 'priorityAdjustment') icon = '⚠️'; else if (rec.type === 'generalTip') icon = '✨'; let taskName = ''; if (rec.taskId) { const t = tasks.find(t => t.id === rec.taskId); taskName = t ? `<strong>${t.name}</strong>` : `Task ${rec.taskId}`; } let content = ''; switch (rec.type) { case 'optimalTime': content = `Optimal Time: Work on ${taskName} around ${rec.time}.`; break; case 'priorityAdjustment': content = `Priority Suggestion: For ${taskName}, consider <strong>${rec.suggested}</strong>. Reason: ${rec.reason}.`; break; case 'generalTip': content = `Productivity Tip: ${rec.message}`; break; default: content = `AI Insight: ${rec.message || JSON.stringify(rec)}`; } div.innerHTML = `<span style="font-size: 1.2em; margin-right: 8px; vertical-align: middle;">${icon}</span> ${content}`; aiRecommendationsContainer.appendChild(div); });
+         }
+        /** Placeholder for real AI updates */
+        function updateTaskPrioritiesFromAI(updatedTasks) { /* ... */ }
+
+        // --- Burndown Chart Functions ---
+        /** Prepares burndown data */
+        function prepareBurndownData() { /* ... (no changes needed) ... */
+            if (tasks.length === 0) return null; let minDate = Infinity; let maxDeadline = -Infinity; let hasDeadlines = false; tasks.forEach(task => { minDate = Math.min(minDate, task.id); if (task.deadline) { try { const t = new Date(task.deadline).getTime(); if (!isNaN(t)) { maxDeadline = Math.max(maxDeadline, t); hasDeadlines = true; } } catch {} } }); if (!hasDeadlines) return null; const startDate = new Date(minDate); startDate.setHours(0,0,0,0); const endDate = new Date(maxDeadline); endDate.setHours(23,59,59,999); const today = new Date(); today.setHours(23,59,59,999); if (endDate < today) { endDate.setTime(today.getTime()); } const totalTasks = tasks.length; const labels = []; const idealData = []; const actualData = []; const dayMillis = 86400000; const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / dayMillis); if (totalDays <= 0) return null; for (let i = 0; i <= totalDays; i++) { const currentDate = new Date(startDate.getTime() + i * dayMillis); labels.push(currentDate.toISOString().split('T')[0]); const idealRemaining = Math.max(0, totalTasks * (1 - (i / totalDays))); idealData.push(idealRemaining); let actualRemaining = 0; tasks.forEach(task => { if (!task.completionDate || new Date(task.completionDate) > currentDate) { actualRemaining++; } }); actualData.push(actualRemaining); if (currentDate > today) { for (let j = i + 1; j <= totalDays; j++) { actualData.push(null); } break; } } return { labels: labels, datasets: [ { label: 'Ideal Burndown', data: idealData, borderColor: 'rgb(0, 123, 255)', backgroundColor: 'rgba(0, 123, 255, 0.1)', borderDash: [5, 5], tension: 0.1, pointRadius: 0, fill: false, stepped: false }, { label: 'Actual Burndown', data: actualData, borderColor: 'rgb(40, 167, 69)', backgroundColor: 'rgba(40, 167, 69, 0.1)', tension: 0.1, fill: false, stepped: true, pointRadius: 3, pointBackgroundColor: 'rgb(40, 167, 69)' } ] };
+         }
+        /** Renders the burndown chart */
+        function renderBurndownChart() { /* ... (no changes needed) ... */
+            const chartData = prepareBurndownData(); if (burndownChartInstance) { burndownChartInstance.destroy(); burndownChartInstance = null; } if (!chartData) { burndownPlaceholder.textContent = "Add tasks with valid deadlines for the burndown chart."; burndownPlaceholder.classList.remove('hidden'); burndownChartCanvas.style.display = 'none'; return; } burndownPlaceholder.classList.add('hidden'); burndownChartCanvas.style.display = 'block'; const ctx = burndownChartCanvas.getContext('2d'); burndownChartInstance = new Chart(ctx, { type: 'line', data: chartData, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Task Burndown Chart' }, tooltip: { mode: 'index', intersect: false, } }, scales: { x: { type: 'time', time: { unit: 'day', tooltipFormat: 'MMM d, yyyy', displayFormats: { day: 'MMM d' } }, title: { display: true, text: 'Date' }, ticks: { major: { enabled: true }, autoSkip: true, maxTicksLimit: 10 } }, y: { beginAtZero: true, title: { display: true, text: 'Remaining Tasks' }, ticks: { precision: 0 } } }, interaction: { mode: 'nearest', axis: 'x', intersect: false } } });
+         }
+
+        // --- Local Storage & Auth Functions ---
+
+        /** Gets the simulated user database from localStorage */
+        function getUserDatabase() {
+            try {
+                const users = localStorage.getItem(LOCAL_STORAGE_USERS_KEY);
+                return users ? JSON.parse(users) : {};
+            } catch (e) {
+                console.error("Error reading user database:", e);
+                return {}; // Return empty object on error
+            }
+        }
+
+        /** Saves the simulated user database to localStorage */
+        function saveUserDatabase(users) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_USERS_KEY, JSON.stringify(users));
+            } catch (e) {
+                console.error("Error saving user database:", e);
+                // Potentially show a notification to the user in a real app
+            }
+        }
+
+        /** Saves tasks to localStorage for the current user */
+        function saveTasks() {
+            if (!currentUser) return;
+            const userStorageKey = `${LOCAL_STORAGE_TASK_PREFIX}_${currentUser}`;
+            try { localStorage.setItem(userStorageKey, JSON.stringify(tasks)); }
+            catch (e) { console.error("Error saving tasks:", e); showNotification("Could not save task data.", "error"); }
+        }
+
+        /** Loads tasks from localStorage for the current user */
+        function loadTasks() {
+            if (!currentUser) { tasks = []; return; }
+            const userStorageKey = `${LOCAL_STORAGE_TASK_PREFIX}_${currentUser}`;
+            const storedTasks = localStorage.getItem(userStorageKey);
+            if (storedTasks) {
+                try { tasks = JSON.parse(storedTasks); tasks = tasks.map(task => ({ id: task.id || Date.now(), name: task.name || 'Unnamed Task', description: task.description || '', deadline: task.deadline || null, priority: task.priority || 'medium', dependencies: Array.isArray(task.dependencies) ? task.dependencies : [], completed: typeof task.completed === 'boolean' ? task.completed : false, completionDate: task.completionDate || null, reminderLevelShown: 0, aiPriority: task.aiPriority || null }));
+                    console.log(`Loaded ${tasks.length} tasks for user ${currentUser}.`);
+                } catch (e) { console.error("Error parsing stored tasks:", e); tasks = []; localStorage.removeItem(userStorageKey); showNotification("Could not load previous tasks.", "error"); }
+            } else { tasks = []; console.log(`No tasks found for user ${currentUser}.`); }
+        }
+
+        /** Handles the registration form submission */
+        function handleRegister(event) {
+            event.preventDefault();
+            registerMessage.textContent = ''; // Clear previous messages
+            registerMessage.className = 'auth-message'; // Reset class
+            const username = registerUsernameInput.value.trim();
+            const password = registerPasswordInput.value; // Don't trim passwords
+            const confirmPassword = registerConfirmPasswordInput.value;
+
+            if (!username || !password || !confirmPassword) {
+                registerMessage.textContent = 'Please fill in all fields.';
+                registerMessage.classList.add('error');
+                return;
+            }
+            if (password !== confirmPassword) {
+                registerMessage.textContent = 'Passwords do not match.';
+                registerMessage.classList.add('error');
+                return;
+            }
+            // Basic password strength simulation (length only) - VERY INSECURE
+            if (password.length < 6) {
+                 registerMessage.textContent = 'Password must be at least 6 characters long.';
+                 registerMessage.classList.add('error');
+                 return;
+            }
+
+            const users = getUserDatabase();
+
+            if (users[username]) {
+                registerMessage.textContent = 'Username already exists.';
+                registerMessage.classList.add('error');
+            } else {
+                // **INSECURE**: Storing password directly. In a real app, hash the password on the backend.
+                users[username] = password;
+                saveUserDatabase(users);
+                registerMessage.textContent = 'Registration successful! Please login.';
+                registerMessage.classList.add('success');
+                registerForm.reset(); // Clear the form
+                // Switch to login view after a short delay
+                setTimeout(showLoginView, 1500);
+            }
+        }
+
+        /** Handles the login form submission */
+        function handleLogin(event) {
+            event.preventDefault();
+            loginMessage.textContent = ''; // Clear previous messages
+            const username = loginUsernameInput.value.trim();
+            const password = loginPasswordInput.value;
+
+            if (!username || !password) {
+                loginMessage.textContent = 'Please enter username and password.'; return;
+            }
+
+            const users = getUserDatabase();
+
+            // --- Simulated Authentication ---
+            if (users[username] && users[username] === password) { // **INSECURE COMPARISON**
+                console.log(`Simulating login for user: ${username}`);
+                currentUser = username;
+                sessionStorage.setItem(SESSION_STORAGE_USER_KEY, currentUser); // Store session
+
+                authScreen.classList.add('hidden'); // Hide auth screen
+                appContent.classList.remove('hidden'); // Show app
+                document.body.style.padding = 'var(--spacing-lg)'; // Restore body padding
+
+                initializeAppCore(); // Initialize app for this user
+            } else {
+                loginMessage.textContent = 'Invalid username or password.';
+            }
+        }
+
+        /** Handles the logout action */
+        function handleLogout() {
+            console.log(`Logging out user: ${currentUser}`);
+            sessionStorage.removeItem(SESSION_STORAGE_USER_KEY); currentUser = null; tasks = [];
+            if (reminderIntervalId) { clearInterval(reminderIntervalId); reminderIntervalId = null; }
+            if (burndownChartInstance) { burndownChartInstance.destroy(); burndownChartInstance = null; }
+            appContent.classList.add('hidden'); authScreen.classList.remove('hidden');
+            showLoginView(); // Default to login view on logout
+            loginForm.reset(); registerForm.reset(); loginMessage.textContent = ''; registerMessage.textContent = '';
+            document.body.style.padding = '0'; // Remove body padding for auth screen
+            notificationsList.innerHTML = ''; Array.from(popupNotificationContainer.children).forEach(popup => dismissPopup(popup));
+        }
+
+        /** Shows the login form, hides the register form */
+        function showLoginView() {
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+            loginMessage.textContent = ''; // Clear any previous messages
+            registerMessage.textContent = '';
+        }
+
+        /** Shows the register form, hides the login form */
+        function showRegisterView() {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginMessage.textContent = '';
+            registerMessage.textContent = '';
+        }
+
+        /** Initializes the core application components after login */
+        function initializeAppCore() {
+            console.log(`Initializing core app for user: ${currentUser}`); if (!currentUser) return;
+            loadTasks(); document.getElementById('current-year').textContent = new Date().getFullYear();
+            renderTaskList(); renderBurndownChart(); triggerAIAnalysis();
+            if (!reminderIntervalId) { reminderIntervalId = setInterval(checkReminders, CHECK_INTERVAL); checkReminders(); }
+            // Add/Re-add event listeners for the main app
+            taskForm.removeEventListener('submit', handleAddTask); taskForm.addEventListener('submit', handleAddTask);
+            taskListContainer.removeEventListener('click', handleTaskAction); taskListContainer.addEventListener('click', handleTaskAction);
+            sortDropdown.removeEventListener('change', renderTaskList); sortDropdown.addEventListener('change', renderTaskList);
+            filterDropdown.removeEventListener('change', renderTaskList); filterDropdown.addEventListener('change', renderTaskList);
+            clearNotificationsBtn.removeEventListener('click', clearAllNotifications); clearNotificationsBtn.addEventListener('click', clearAllNotifications);
+            logoutButton.removeEventListener('click', handleLogout); logoutButton.addEventListener('click', handleLogout);
+            window.removeEventListener('beforeunload', saveTasks); window.addEventListener('beforeunload', saveTasks);
+            showNotification(`Welcome back, ${currentUser}!`, 'info');
+        }
+
+        /** Checks login status on page load and sets up initial view */
+        function checkLoginStatusAndSetup() {
+             currentUser = sessionStorage.getItem(SESSION_STORAGE_USER_KEY);
+             if (currentUser) {
+                 authScreen.classList.add('hidden'); appContent.classList.remove('hidden');
+                 document.body.style.padding = 'var(--spacing-lg)';
+                 initializeAppCore(); // Initialize app for the logged-in user
+             } else {
+                 appContent.classList.add('hidden'); authScreen.classList.remove('hidden');
+                 document.body.style.padding = '0';
+                 showLoginView(); // Show login form by default
+                 // Add auth form listeners only once
+                 loginForm.addEventListener('submit', handleLogin);
+                 registerForm.addEventListener('submit', handleRegister);
+                 showRegisterLink.addEventListener('click', showRegisterView);
+                 showLoginLink.addEventListener('click', showLoginView);
+             }
+        }
+
+        // --- Run Initialization ---
+        document.addEventListener('DOMContentLoaded', checkLoginStatusAndSetup); // Initial check on load
+
+    </script>
+
+</body>
+</html>
