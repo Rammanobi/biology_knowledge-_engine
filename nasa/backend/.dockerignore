@@ -1,0 +1,18 @@
+# Python cache and venv
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Node or misc
+node_modules/
+*.log
+
+# Local data not needed in image except persisted DB
+# (chroma_db is copied intentionally; keep it tracked)
+!.git
+.gitignore
+
+# OS files
+.DS_Store
+Thumbs.db

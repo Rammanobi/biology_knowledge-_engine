@@ -1,0 +1,212 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  overflow: hidden;
+  background: #0a0e1a;
+  color: #ffffff;
+}
+
+#starfield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.nebula {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient( 80vmin 60vmin at 50% 35%, rgba(88, 139, 255, 0.22), rgba(88, 139, 255, 0.10) 35%, rgba(147, 51, 234, 0.08) 55%, rgba(10, 14, 26, 0) 70% ),
+    radial-gradient( 70vmin 50vmin at 80% 60%, rgba(147, 51, 234, 0.12), rgba(10, 14, 26, 0) 60% ),
+    radial-gradient( 60vmin 45vmin at 20% 70%, rgba(96, 213, 255, 0.10), rgba(10, 14, 26, 0) 60% );
+  filter: blur(2px) saturate(110%);
+}
+
+.container-login {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.card-login {
+  position: relative;
+  background: rgba(16, 24, 40, 0.55);
+  backdrop-filter: blur(20px);
+  border-radius: 32px;
+  padding: 56px 72px;
+  text-align: center;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255,255,255,0.12);
+  background-clip: padding-box;
+  animation: cardGlow 3s ease-in-out infinite;
+}
+
+.card-login::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(135deg,
+      rgba(175, 215, 255, 0.65) 0%,
+      rgba(121, 173, 255, 0.45) 40%,
+      rgba(147, 51, 234, 0.35) 100%);
+  border-radius: 32px;
+  z-index: -1;
+  animation: borderRotate 4s linear infinite;
+}
+
+@keyframes borderRotate {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+@keyframes cardGlow {
+  0%, 100% {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 40px rgba(160, 200, 255, 0.20);
+  }
+  50% {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 60px rgba(121, 173, 255, 0.28);
+  }
+}
+
+.brand-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+
+.nasa-logo {
+  width: 96px;
+  height: auto;
+  filter: drop-shadow(0 6px 20px rgba(160, 200, 255, 0.5));
+}
+
+.sbke-title {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #eaf3ff;
+}
+
+.sbke-subtitle {
+  font-size: 14px;
+  color: #b8c5d6;
+  letter-spacing: 0.4px;
+}
+
+.google-btn {
+  width: 100%;
+  max-width: 420px;
+  padding: 16px 28px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #1a73e8;
+  border: 1px solid rgba(174, 203, 250, 0.7);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 24px;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 8px 24px rgba(26, 115, 232, 0.35);
+}
+
+.google-btn:hover { background: #1967d2; transform: translateY(-1px); }
+.google-btn:active { transform: translateY(0); box-shadow: 0 4px 14px rgba(26,115,232,0.35); }
+.google-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(174,203,250,0.6); }
+
+.g-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(174,203,250,0.6);
+}
+
+.google-icon { width: 22px; height: 22px; }
+
+.guest-link {
+  color: #b8c5d6;
+  text-decoration: none;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  display: inline-block;
+  position: relative;
+}
+
+.guest-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #60d5ff, #9333ea);
+  transition: width 0.3s ease;
+}
+
+.guest-link:hover { color: #60d5ff; }
+.guest-link:hover::after { width: 100%; }
+
+.star-decoration {
+  position: fixed;
+  bottom: 60px;
+  right: 60px;
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, transparent 70%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: starTwinkle 2s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.6; transform: scale(1) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+}
+
+@media (max-width: 768px) {
+  .card-login { padding: 40px 32px; border-radius: 28px; }
+  .nasa-logo { width: 84px; }
+  .sbke-title { font-size: 32px; }
+  .sbke-subtitle { font-size: 13px; }
+  .google-btn { font-size: 16px; padding: 14px 24px; }
+  .star-decoration { width: 40px; height: 40px; bottom: 30px; right: 30px; }
+}
+
+@media (max-width: 480px) {
+  .card-login { padding: 28px 20px; }
+  .nasa-logo { width: 72px; }
+  .sbke-title { font-size: 26px; letter-spacing: 1px; }
+  .sbke-subtitle { font-size: 12px; }
+}
